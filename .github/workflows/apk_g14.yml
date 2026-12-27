@@ -27,6 +27,20 @@ jobs:
           fi
           echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
 
+      - name: Nome Bloco Leve e resolucao 70%
+        run: |
+          p=ZalithLauncher/gradle.properties
+          sed -i 's|^launcher_name=.*|launcher_name=BlocoLeve|; s|^launcher_app_name=.*|launcher_app_name=Bloco Leve (Nao oficial)|; s|^launcher_short_name=.*|launcher_short_name=BL|; s|^url_home=.*|url_home=https://github.com/saviugulosobut/ZalithLauncher2|' $p
+          g=ZalithLauncher/build.gradle.kts
+          sed -i 's|applicationId = zalithPackageName|applicationId = "com.saviu.blocoleve"|' $g
+          r=ZalithLauncher/src/main/java/com/movtery/zalithlauncher/setting/RendererSettings.kt
+          sed -i 's|intSetting("resolutionRatio", 100,|intSetting("resolutionRatio", 70,|' $r
+          m=ZalithLauncher/src/main/assets/embedded_mods
+          if [ -f $m/sixsevenclient-2.1.0.jar ]; then mv $m/sixsevenclient-2.1.0.jar $m/sixsevenclient-2_1_0.jar; fi
+          grep -q '^launcher_name=BlocoLeve' $p
+          grep -q 'com.saviu.blocoleve' $g
+          grep -q '"resolutionRatio", 70,' $r
+
       - name: Ligar as novidades no inicio do jogo
         run: |
           jar=ZalithLauncher/src/main/assets/embedded_mods/sixsevenclient-2_1_0.jar
