@@ -27,6 +27,14 @@ jobs:
           fi
           echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
 
+      - name: Ligar o mod embutido
+        run: |
+          jar=ZalithLauncher/src/main/assets/embedded_mods/sixsevenclient-2_1_0.jar
+          test -f "$jar" || { echo "::error::Falta enviar o arquivo $jar"; exit 1; }
+          f=ZalithLauncher/src/main/java/com/movtery/zalithlauncher/game/launch/GameLauncher.kt
+          sed -i 's|^\(\s*\)initLwjglComponent(activity, detectLwjglVersion(gameManifest))|\1EmbeddedMods.sync(activity, version)\n&|' "$f"
+          grep -q 'EmbeddedMods.sync' "$f"
+
       - name: Gerar APK
         run: |
           chmod +x gradlew
