@@ -41,6 +41,16 @@ jobs:
           grep -q 'com.saviu.yorulauncher' $g
           grep -q '"resolutionRatio", 70,' $r
 
+      - name: Creditos e link do projeto
+        run: |
+          R=ZalithLauncher/src/main/res
+          sed -i 's|\(name="about_launcher_author_movtery_text">\)[^<]*<|\1Author of Zalith Launcher 2, used only as the base of %s<|' $R/values/strings.xml
+          sed -i 's|\(name="about_launcher_author_movtery_text">\)[^<]*<|\1Autor do Zalith Launcher 2, usado apenas como base do %s<|' $R/values-pt*/strings.xml
+          u=ZalithLauncher/src/main/java/com/movtery/zalithlauncher/path/UrlManager.kt
+          sed -i 's|^const val URL_PROJECT: String = .*|const val URL_PROJECT: String = "https://github.com/saviugulosobut/ZalithLauncher2"|' $u
+          grep -q 'usado apenas como base' $R/values-pt-rBR/strings.xml
+          grep -q 'saviugulosobut' $u
+
       - name: Icone com a foto
         run: |
           foto=$(ls yoru/*.jpg yoru/*.jpeg yoru/*.png 2>/dev/null | head -1 || true)
