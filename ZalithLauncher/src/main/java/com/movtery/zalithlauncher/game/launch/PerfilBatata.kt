@@ -2,13 +2,15 @@ package com.movtery.zalithlauncher.game.launch
 
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.utils.logging.Logger
+import org.json.JSONObject
 import java.io.File
 
 private const val TAG = "PerfilBatata"
 
 /**
- * Aplica gráficos leves no options.txt uma única vez por pasta de jogo.
- * Depois disso, o que o jogador mudar dentro do jogo é mantido.
+ * Gráficos leves, sem hurtcam e sem efeitos de tela.
+ * O options.txt é alterado uma única vez por pasta de jogo.
+ * As partículas são desligadas pelo Sodium Extra em toda abertura.
  */
 object PerfilBatata {
     private val valores = mapOf(
@@ -22,12 +24,22 @@ object PerfilBatata {
         "entityShadows" to "false",
         "biomeBlendRadius" to "0",
         "mipmapLevels" to "0",
-        "entityDistanceScaling" to "0.5"
+        "entityDistanceScaling" to "0.5",
+        "damageTiltStrength" to "0.0",
+        "screenEffectScale" to "0.0",
+        "fovEffectScale" to "0.0",
+        "darknessEffectScale" to "0.0",
+        "bobView" to "false"
     )
 
     fun aplicar(version: Version) {
+        val pasta = version.getGameDir()
+        aplicarOpcoes(pasta)
+        desligarParticulas(pasta)
+    }
+
+    private fun aplicarOpcoes(pasta: File) {
         runCatching {
-            val pasta = version.getGameDir()
             val opcoes = File(pasta, "options.txt")
             val marca = File(pasta, ".perfil_batata")
             if (marca.exists() || !opcoes.isFile) return
@@ -40,9 +52,22 @@ object PerfilBatata {
             val novas = faltando.map { (chave, valor) -> "$chave:$valor" }
             opcoes.writeText((linhas + novas).joinToString("\n", postfix = "\n"))
             marca.createNewFile()
-            Logger.info(TAG, "Perfil Batata aplicado")
         }.onFailure {
-            Logger.warning(TAG, "Não foi possível aplicar o Perfil Batata", it)
+            Logger.warning(TAG, "Não foi possível alterar o options.txt", it)
+        }
+    }
+
+    private fun desligarParticulas(pasta: File) {
+        runCatching {
+            val arquivo = File(pasta, "config/sodium-extra-options.json")
+            val json = if (arquivo.isFile) JSONObject(arquivo.readText()) else JSONObject()
+            val particulas = json.optJSONObject("particle_settings") ?: JSONObject()
+            particulas.put("particles", false)
+            json.put("particle_settings", particulas)
+            arquivo.parentFile?.mkdirs()
+            arquivo.writeText(json.toString(2))
+        }.onFailure {
+            Logger.warning(TAG, "Não foi possível desligar as partículas", it)
         }
     }
 }
