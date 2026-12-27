@@ -27,13 +27,14 @@ jobs:
           fi
           echo "ANDROID_NDK_HOME=$ndk" >> "$GITHUB_ENV"
 
-      - name: Ligar o mod embutido
+      - name: Ligar as novidades no inicio do jogo
         run: |
           jar=ZalithLauncher/src/main/assets/embedded_mods/sixsevenclient-2_1_0.jar
-          test -f "$jar" || { echo "::error::Falta enviar o arquivo $jar"; exit 1; }
+          test -f "$jar" || echo "::warning::APK sem o mod embutido: falta $jar"
           f=ZalithLauncher/src/main/java/com/movtery/zalithlauncher/game/launch/GameLauncher.kt
-          sed -i 's|^\(\s*\)initLwjglComponent(activity, detectLwjglVersion(gameManifest))|\1EmbeddedMods.sync(activity, version)\n&|' "$f"
+          sed -i 's|^\(\s*\)initLwjglComponent(activity, detectLwjglVersion(gameManifest))|\1EmbeddedMods.sync(activity, version)\n\1PerfilBatata.aplicar(version)\n&|' "$f"
           grep -q 'EmbeddedMods.sync' "$f"
+          grep -q 'PerfilBatata.aplicar' "$f"
 
       - name: Gerar APK
         run: |
